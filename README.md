@@ -17,27 +17,18 @@ The interface uses the official Bootstrap 5.3.9 CSS and JavaScript bundle from j
 1. Copy this directory into the local web root (for XAMPP, `htdocs`).
 2. Start Apache and MySQL.
 3. Import the consolidated `database/danketsu_karatedo.sql` using phpMyAdmin or the MySQL client. It includes all tables, account usernames, and student documents.
-4. Copy `config/settings.example.php` to `config/settings.php` and set the local database host, port, database, username, and password. The local file is excluded from version control.
-   Set `student_default_password` in this local file to the dojo's chosen default for student/guardian accounts; leave it empty to keep using random temporary passwords.
-5. Create the first Super Administrator from PowerShell. Enter the password through a secure prompt (not in command history):
+4. Optionally create `config/settings.php` to override the database host, port, database, username, password, or `student_default_password`. Without it, the app uses the defaults in `config/settings.example.php` (localhost MySQL, user `root`, database `danketsu_karatedo`). Keep `student_default_password` empty to use random temporary passwords.
+5. Create the first Super Administrator account (required once, only while the `users` table is empty):
 
-   ```powershell
-   $env:DANKETSU_ADMIN_NAME = 'Dojo Owner'
-   $env:DANKETSU_ADMIN_USERNAME = 'dojo-owner'
-   $env:DANKETSU_ADMIN_EMAIL = 'owner@example.org'
-   $secure = Read-Host 'Initial password (6+ characters)' -AsSecureString
-   $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-   try {
-     $env:DANKETSU_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
-     php scripts\create-super-admin.php
-   } finally {
-     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
-     Remove-Item Env:DANKETSU_ADMIN_PASSWORD,Env:DANKETSU_ADMIN_NAME,Env:DANKETSU_ADMIN_USERNAME,Env:DANKETSU_ADMIN_EMAIL -ErrorAction SilentlyContinue
-   }
+   ```bash
+   DANKETSU_ADMIN_NAME="Your Name" \
+   DANKETSU_ADMIN_USERNAME="admin" \
+   DANKETSU_ADMIN_EMAIL="admin@example.com" \
+   DANKETSU_ADMIN_PASSWORD="change-me-123" \
+   php scripts/create-super-admin.php
    ```
 
-   If PHP is not on `PATH`, run the XAMPP PHP executable (for example, `C:\xampp\php\php.exe`) instead. The setup command refuses to create an administrator if any user already exists, uses a database lock to prevent concurrent first-account creation, stores only a password hash, and requires a password change at first login.
-6. Open the project URL in a browser and sign in with the new account.
+6. Open the project URL in a browser and sign in with the new account; you will be asked to set a new password.
 
 ## Implemented workflows
 

@@ -23,7 +23,7 @@ function require_login(): void
         header('Location: index.php?page=login');
         exit;
     }
-    $statement = $pdo->prepare('SELECT u.id,u.name,u.email,u.status,u.student_id,u.instructor_id,u.branch_id,u.must_change_password,r.code role FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?');
+    $statement = $pdo->prepare('SELECT u.id,u.name,u.username,u.email,u.status,u.student_id,u.instructor_id,u.branch_id,u.must_change_password,r.code role FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?');
     $statement->execute([current_user()['id']]);
     $freshUser = $statement->fetch();
     if (!$freshUser || $freshUser['status'] !== 'active') {

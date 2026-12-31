@@ -1,10 +1,11 @@
 <?php
 $user = current_user();
 $items = nav_items($user['role']);
-$pages = ['dashboard', 'students', 'users', 'instructors', 'classes', 'attendance', 'grading', 'payments', 'expenses', 'competitions', 'announcements', 'branches'];
+$pages = ['dashboard', 'profile', 'students', 'users', 'instructors', 'classes', 'attendance', 'grading', 'payments', 'expenses', 'competitions', 'announcements', 'branches'];
 $active = in_array($page, $pages, true) ? $page : 'dashboard';
 $titles = [
     'dashboard' => ['Your dojo, at a glance', 'Here’s what’s happening across your training community.'],
+    'profile' => ['My profile', 'Update your account details.'],
     'students' => ['Students', 'Manage student records and membership.'],
     'users' => ['User accounts', 'Create accounts and manage access.'],
     'instructors' => ['Instructors', 'Manage your teaching team.'],

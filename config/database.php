@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 $settingsFile = __DIR__ . '/settings.php';
 if (!is_file($settingsFile)) {
-    http_response_code(503);
-    exit('Copy config/settings.example.php to config/settings.php and enter your local database settings.');
+    $settingsFile = __DIR__ . '/settings.example.php';
 }
 $config = require $settingsFile;
 $studentDefaultPassword = $config['student_default_password'] ?? '';
@@ -24,5 +23,5 @@ try {
     );
 } catch (PDOException $e) {
     http_response_code(503);
-    exit('Database unavailable. Check config/settings.php and import database/danketsu_karatedo.sql.');
+    exit('Database unavailable. Check the database settings and import database/danketsu_karatedo.sql.');
 }

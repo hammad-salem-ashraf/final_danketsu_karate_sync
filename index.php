@@ -25,7 +25,7 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $loginRoles = ['super_admin', 'dojo_admin', 'instructor', 'student_parent'];
     $matches = [];
     if ($loginIdentifier !== '' && in_array($selectedLoginRole, $loginRoles, true)) {
-        $stmt = $pdo->prepare('SELECT u.id,u.name,u.email,u.password_hash,u.status,u.student_id,u.instructor_id,u.branch_id,u.must_change_password,r.code role FROM users u JOIN roles r ON r.id=u.role_id WHERE (u.username=? OR u.email=?) AND r.code=?');
+        $stmt = $pdo->prepare('SELECT u.id,u.name,u.username,u.email,u.password_hash,u.status,u.student_id,u.instructor_id,u.branch_id,u.must_change_password,r.code role FROM users u JOIN roles r ON r.id=u.role_id WHERE (u.username=? OR u.email=?) AND r.code=?');
         $stmt->execute([$loginIdentifier, $loginIdentifier, $selectedLoginRole]);
         $matches = $stmt->fetchAll();
     }
@@ -152,7 +152,7 @@ if (in_array($page, ['student-photo', 'student-document'], true)) {
     exit;
 }
 
-$routes = ['dashboard', 'students', 'users', 'instructors', 'classes', 'attendance', 'grading', 'payments', 'expenses', 'competitions', 'announcements', 'branches'];
+$routes = ['dashboard', 'profile', 'students', 'users', 'instructors', 'classes', 'attendance', 'grading', 'payments', 'expenses', 'competitions', 'announcements', 'branches'];
 if (!in_array($page, $routes, true)) {
     http_response_code(404);
     $page = 'dashboard';

@@ -1,0 +1,5 @@
+$env:DANKETSU_ADMIN_NAME="Your Name"
+$env:DANKETSU_ADMIN_USERNAME="admin"
+$env:DANKETSU_ADMIN_EMAIL="admin@example.com"
+$env:DANKETSU_ADMIN_PASSWORD="change-me-123"
+C:\xampp\php\php.exe scripts\create-super-admin.php

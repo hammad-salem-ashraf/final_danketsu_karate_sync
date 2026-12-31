@@ -145,7 +145,7 @@ function remove_student_upload(string $storageKey): void
     }
 }
 function nav_items(string $role): array {
-    $base = [['dashboard','Overview','◫']];
+    $base = [['dashboard','Overview','◫'],['profile','My profile','◍']];
     if (in_array($role, ['super_admin','dojo_admin'], true)) $base = array_merge($base, [['students','Students','♙'],['users','User accounts','♧'],['instructors','Instructors','◉'],['classes','Classes & schedule','▦'],['attendance','Attendance','✓'],['grading','Grading','⬡'],['payments','Payments','＄'],['expenses','Expenses','↗'],['competitions','Events','☆'],['announcements','Announcements','◌']]);
     elseif ($role === 'instructor') $base = array_merge($base, [['students','My students','♙'],['users','Student accounts','♧'],['classes','My classes','▦'],['attendance','Attendance','✓'],['grading','Grading','⬡'],['competitions','Events','☆']]);
     else $base = array_merge($base, [['students','My profile','♙'],['classes','Training schedule','▦'],['attendance','Attendance','✓'],['grading','Belt progress','⬡'],['payments','Payments','＄'],['announcements','Announcements','◌']]);
