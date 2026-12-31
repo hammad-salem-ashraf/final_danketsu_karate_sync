@@ -100,7 +100,7 @@ if (in_array($page, ['student-photo', 'student-document'], true)) {
         $storageKey = (string)$student['photo_path'];
         $originalName = 'student-photo';
     } else {
-        if (!in_array($user['role'], ['super_admin', 'dojo_admin', 'student_parent'], true)) {
+        if (!in_array($user['role'], ['super_admin', 'dojo_admin', 'instructor', 'student_parent'], true)) {
             http_response_code(403);
             exit('You do not have permission to access student documents.');
         }
@@ -158,7 +158,7 @@ if (!in_array($page, $routes, true)) {
     $page = 'dashboard';
 }
 $allowedPages = [
-    'users' => ['super_admin', 'dojo_admin'],
+    'users' => ['super_admin', 'dojo_admin', 'instructor'],
     'instructors' => ['super_admin', 'dojo_admin'],
     'payments' => ['super_admin', 'dojo_admin', 'student_parent'],
     'expenses' => ['super_admin', 'dojo_admin'],

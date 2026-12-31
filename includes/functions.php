@@ -12,9 +12,12 @@ function status_badge_class(string $status): string
         default => 'text-bg-secondary',
     };
 }
-function can_access_student(PDO $pdo, array $user, int $studentId): bool
+function can_access_student(PDO $pdo, array $user, int $studentId, bool $includeArchived = false): bool
 {
-    $sql = 'SELECT 1 FROM students s WHERE s.id=? AND s.deleted_at IS NULL';
+    $sql = 'SELECT 1 FROM students s WHERE s.id=?';
+    if (!$includeArchived) {
+        $sql .= ' AND s.deleted_at IS NULL';
+    }
     $params = [$studentId];
     if ($user['role'] === 'dojo_admin') {
         if (empty($user['branch_id'])) {
@@ -38,6 +41,36 @@ function can_access_student(PDO $pdo, array $user, int $studentId): bool
     $statement = $pdo->prepare($sql);
     $statement->execute($params);
     return (bool)$statement->fetchColumn();
+}
+function student_username_for_name(string $fullName, array $takenUsernames): string
+{
+    $nameParts = preg_split('/\s+/u', trim($fullName), -1, PREG_SPLIT_NO_EMPTY);
+    $lastName = $nameParts ? end($nameParts) : '';
+    $asciiName = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$lastName);
+    if (!is_string($asciiName)) {
+        throw new InvalidArgumentException('The student last name could not be converted to a username.');
+    }
+    $base = strtolower(preg_replace('/[^A-Za-z0-9._-]/', '', $asciiName) ?? '');
+    if ($base === '') {
+        throw new InvalidArgumentException('The student last name must contain letters or numbers to create a username.');
+    }
+    $base = substr($base, 0, 20);
+    $taken = [];
+    foreach ($takenUsernames as $username) {
+        $taken[strtolower((string)$username)] = true;
+    }
+    for ($number = 1; $number <= 999999; $number++) {
+        $suffix = $number === 1 && strlen($base) >= 3 ? '' : (string)$number;
+        $minimumSuffixLength = max(0, 3 - strlen($base));
+        if (strlen($suffix) < $minimumSuffixLength) {
+            $suffix = str_pad($suffix, $minimumSuffixLength, '0', STR_PAD_LEFT);
+        }
+        $candidate = substr($base, 0, 20 - strlen($suffix)) . $suffix;
+        if (strlen($candidate) >= 3 && !isset($taken[$candidate])) {
+            return $candidate;
+        }
+    }
+    throw new RuntimeException('A unique username could not be generated for this student.');
 }
 function student_upload_path(string $storageKey): string
 {
@@ -114,7 +147,7 @@ function remove_student_upload(string $storageKey): void
 function nav_items(string $role): array {
     $base = [['dashboard','Overview','◫']];
     if (in_array($role, ['super_admin','dojo_admin'], true)) $base = array_merge($base, [['students','Students','♙'],['users','User accounts','♧'],['instructors','Instructors','◉'],['classes','Classes & schedule','▦'],['attendance','Attendance','✓'],['grading','Grading','⬡'],['payments','Payments','＄'],['expenses','Expenses','↗'],['competitions','Events','☆'],['announcements','Announcements','◌']]);
-    elseif ($role === 'instructor') $base = array_merge($base, [['students','My students','♙'],['classes','My classes','▦'],['attendance','Attendance','✓'],['grading','Grading','⬡'],['competitions','Events','☆']]);
+    elseif ($role === 'instructor') $base = array_merge($base, [['students','My students','♙'],['users','Student accounts','♧'],['classes','My classes','▦'],['attendance','Attendance','✓'],['grading','Grading','⬡'],['competitions','Events','☆']]);
     else $base = array_merge($base, [['students','My profile','♙'],['classes','Training schedule','▦'],['attendance','Attendance','✓'],['grading','Belt progress','⬡'],['payments','Payments','＄'],['announcements','Announcements','◌']]);
     if ($role === 'super_admin') $base[] = ['branches','Dojo branches','⌖'];
     return $base;
